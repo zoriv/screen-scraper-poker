@@ -1,10 +1,13 @@
 namespace PokerEstudio;
 
-internal static class PokerOddsCalculator
+/// <summary>
+/// Calcula probabilidades de Texas Hold'em simulando miles de manos (método de Montecarlo).
+/// </summary>
+internal static class CalculadoraProbabilidades
 {
     private const int Simulaciones = 12000;
 
-    public static OddsResult Calcular(string cartasJugadorTexto, string cartasMesaTexto, int rivales)
+    public static ResultadoProbabilidades Calcular(string cartasJugadorTexto, string cartasMesaTexto, int rivales)
     {
         var cartasJugador = ParsearCartas(cartasJugadorTexto).ToList();
         var cartasMesa = ParsearCartas(cartasMesaTexto).ToList();
@@ -50,7 +53,7 @@ internal static class PokerOddsCalculator
             }
 
             var manoJugador = Evaluar(cartasJugador.Concat(mesa));
-            var mejorRival = default(HandValue);
+            var mejorRival = default(ValorMano);
             for (var rival = 0; rival < rivales; rival++)
             {
                 var cartasRival = new[] { Robar(baraja), Robar(baraja) };
@@ -83,14 +86,14 @@ internal static class PokerOddsCalculator
             : Evaluar(cartasJugador);
 
         var total = ganadas + empatadas + perdidas;
-        return new OddsResult(
+        return new ResultadoProbabilidades(
             total == 0 ? 0 : (double)ganadas / total,
             total == 0 ? 0 : (double)perdidas / total,
             total == 0 ? 0 : (double)empatadas / total,
-            Describir(manoActual.Category));
+            Describir(manoActual.Categoria));
     }
 
-    private static IEnumerable<Card> ParsearCartas(string texto)
+    private static IEnumerable<Carta> ParsearCartas(string texto)
     {
         var partes = texto.Split(new[] { ' ', ',', ';', '-', '/', '|' }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -123,34 +126,34 @@ internal static class PokerOddsCalculator
                 _ => throw new ArgumentException($"Valor no válido: {parteOriginal}")
             };
 
-            var suit = paloTexto switch
+            var palo = paloTexto switch
             {
-                'H' => Suit.Hearts,
-                'D' => Suit.Diamonds,
-                'S' or 'P' => Suit.Spades,
-                'C' or 'T' => Suit.Clubs,
+                'H' => Palo.Corazones,
+                'D' => Palo.Diamantes,
+                'S' or 'P' => Palo.Picas,
+                'C' or 'T' => Palo.Treboles,
                 _ => throw new ArgumentException($"Palo no válido: {parteOriginal}. Usa h, d, s o c.")
             };
 
-            yield return new Card(valor, suit);
+            yield return new Carta(valor, palo);
         }
     }
 
-    private static List<Card> CrearBaraja()
+    private static List<Carta> CrearBaraja()
     {
-        var baraja = new List<Card>(52);
-        foreach (Suit suit in Enum.GetValues(typeof(Suit)))
+        var baraja = new List<Carta>(52);
+        foreach (Palo palo in Enum.GetValues(typeof(Palo)))
         {
-            for (var value = 2; value <= 14; value++)
+            for (var valor = 2; valor <= 14; valor++)
             {
-                baraja.Add(new Card(value, suit));
+                baraja.Add(new Carta(valor, palo));
             }
         }
 
         return baraja;
     }
 
-    private static void Mezclar(List<Card> cartas, Random random)
+    private static void Mezclar(List<Carta> cartas, Random random)
     {
         for (var i = cartas.Count - 1; i > 0; i--)
         {
@@ -159,14 +162,14 @@ internal static class PokerOddsCalculator
         }
     }
 
-    private static Card Robar(List<Card> baraja)
+    private static Carta Robar(List<Carta> baraja)
     {
         var carta = baraja[^1];
         baraja.RemoveAt(baraja.Count - 1);
         return carta;
     }
 
-    private static HandValue Evaluar(IEnumerable<Card> cartas)
+    private static ValorMano Evaluar(IEnumerable<Carta> cartas)
     {
         var lista = cartas.ToList();
         if (lista.Count < 2)
@@ -177,12 +180,12 @@ internal static class PokerOddsCalculator
         if (lista.Count < 5)
         {
             // Antes del flop solo hay 2 cartas: puede ser pareja o carta alta.
-            var valores = lista.Select(carta => carta.Value).OrderDescending().ToArray();
+            var valores = lista.Select(carta => carta.Valor).OrderDescending().ToArray();
             var esPareja = valores.Distinct().Count() < valores.Length;
-            return new HandValue(esPareja ? 1 : 0, valores);
+            return new ValorMano(esPareja ? 1 : 0, valores);
         }
 
-        var mejor = default(HandValue);
+        var mejor = default(ValorMano);
         for (var a = 0; a < lista.Count - 4; a++)
         for (var b = a + 1; b < lista.Count - 3; b++)
         for (var c = b + 1; c < lista.Count - 2; c++)
@@ -199,9 +202,9 @@ internal static class PokerOddsCalculator
         return mejor;
     }
 
-    private static HandValue EvaluarCinco(IReadOnlyCollection<Card> cartas)
+    private static ValorMano EvaluarCinco(IReadOnlyCollection<Carta> cartas)
     {
-        var valores = cartas.Select(carta => carta.Value).OrderDescending().ToArray();
+        var valores = cartas.Select(carta => carta.Valor).OrderDescending().ToArray();
         var grupos = valores
             .GroupBy(valor => valor)
             .Select(grupo => new { Valor = grupo.Key, Cantidad = grupo.Count() })
@@ -209,50 +212,50 @@ internal static class PokerOddsCalculator
             .ThenByDescending(grupo => grupo.Valor)
             .ToList();
 
-        var mismoPalo = cartas.Select(carta => carta.Suit).Distinct().Count() == 1;
+        var mismoPalo = cartas.Select(carta => carta.Palo).Distinct().Count() == 1;
         var escaleraAlta = ObtenerCartaAltaEscalera(valores);
 
         if (mismoPalo && escaleraAlta > 0)
         {
-            return new HandValue(8, new[] { escaleraAlta });
+            return new ValorMano(8, new[] { escaleraAlta });
         }
 
         if (grupos[0].Cantidad == 4)
         {
-            return new HandValue(7, new[] { grupos[0].Valor, grupos[1].Valor });
+            return new ValorMano(7, new[] { grupos[0].Valor, grupos[1].Valor });
         }
 
         if (grupos[0].Cantidad == 3 && grupos[1].Cantidad == 2)
         {
-            return new HandValue(6, new[] { grupos[0].Valor, grupos[1].Valor });
+            return new ValorMano(6, new[] { grupos[0].Valor, grupos[1].Valor });
         }
 
         if (mismoPalo)
         {
-            return new HandValue(5, valores);
+            return new ValorMano(5, valores);
         }
 
         if (escaleraAlta > 0)
         {
-            return new HandValue(4, new[] { escaleraAlta });
+            return new ValorMano(4, new[] { escaleraAlta });
         }
 
         if (grupos[0].Cantidad == 3)
         {
-            return new HandValue(3, grupos.SelectMany(grupo => Enumerable.Repeat(grupo.Valor, grupo.Cantidad)).ToArray());
+            return new ValorMano(3, grupos.SelectMany(grupo => Enumerable.Repeat(grupo.Valor, grupo.Cantidad)).ToArray());
         }
 
         if (grupos[0].Cantidad == 2 && grupos[1].Cantidad == 2)
         {
-            return new HandValue(2, grupos.SelectMany(grupo => Enumerable.Repeat(grupo.Valor, grupo.Cantidad)).ToArray());
+            return new ValorMano(2, grupos.SelectMany(grupo => Enumerable.Repeat(grupo.Valor, grupo.Cantidad)).ToArray());
         }
 
         if (grupos[0].Cantidad == 2)
         {
-            return new HandValue(1, grupos.SelectMany(grupo => Enumerable.Repeat(grupo.Valor, grupo.Cantidad)).ToArray());
+            return new ValorMano(1, grupos.SelectMany(grupo => Enumerable.Repeat(grupo.Valor, grupo.Cantidad)).ToArray());
         }
 
-        return new HandValue(0, valores);
+        return new ValorMano(0, valores);
     }
 
     private static int ObtenerCartaAltaEscalera(IEnumerable<int> valores)
@@ -293,30 +296,30 @@ internal static class PokerOddsCalculator
         };
     }
 
-    private readonly record struct Card(int Value, Suit Suit);
+    private readonly record struct Carta(int Valor, Palo Palo);
 
-    private enum Suit
+    private enum Palo
     {
-        Hearts,
-        Diamonds,
-        Spades,
-        Clubs
+        Corazones,
+        Diamantes,
+        Picas,
+        Treboles
     }
 
-    private readonly record struct HandValue(int Category, int[] Kickers) : IComparable<HandValue>
+    private readonly record struct ValorMano(int Categoria, int[] Desempates) : IComparable<ValorMano>
     {
-        public int CompareTo(HandValue other)
+        public int CompareTo(ValorMano other)
         {
-            var categoria = Category.CompareTo(other.Category);
+            var categoria = Categoria.CompareTo(other.Categoria);
             if (categoria != 0)
             {
                 return categoria;
             }
 
-            for (var i = 0; i < Math.Max(Kickers?.Length ?? 0, other.Kickers?.Length ?? 0); i++)
+            for (var i = 0; i < Math.Max(Desempates?.Length ?? 0, other.Desempates?.Length ?? 0); i++)
             {
-                var actual = i < (Kickers?.Length ?? 0) ? Kickers![i] : 0;
-                var rival = i < (other.Kickers?.Length ?? 0) ? other.Kickers![i] : 0;
+                var actual = i < (Desempates?.Length ?? 0) ? Desempates![i] : 0;
+                var rival = i < (other.Desempates?.Length ?? 0) ? other.Desempates![i] : 0;
                 var comparacion = actual.CompareTo(rival);
                 if (comparacion != 0)
                 {
@@ -329,4 +332,4 @@ internal static class PokerOddsCalculator
     }
 }
 
-internal sealed record OddsResult(double ProbabilidadGanar, double ProbabilidadPerder, double ProbabilidadEmpatar, string DescripcionMano);
+internal sealed record ResultadoProbabilidades(double ProbabilidadGanar, double ProbabilidadPerder, double ProbabilidadEmpatar, string DescripcionMano);

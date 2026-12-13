@@ -1,4 +1,4 @@
-﻿namespace PokerEstudio;
+namespace PokerEstudio;
 
 /// <summary>
 /// Ventana principal: eliges tus cartas y las de la mesa, y la app calcula
@@ -510,7 +510,7 @@ public partial class FormPrincipal : Form
         try
         {
             var resultado = await Task.Run(() =>
-                PokerOddsCalculator.Calcular(string.Join(" ", jugador), string.Join(" ", mesa), rivales));
+                CalculadoraProbabilidades.Calcular(string.Join(" ", jugador), string.Join(" ", mesa), rivales));
 
             var mano = new ManoGuardada(DateTime.Now, jugador, mesa, rivales,
                 resultado.ProbabilidadGanar, resultado.ProbabilidadEmpatar, resultado.ProbabilidadPerder,

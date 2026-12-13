@@ -30,10 +30,10 @@ Ejemplos: `Ah` = as de corazones, `Td` = 10 de diamantes, `7s` = 7 de picas.
 ## Ejecutar
 
 ```powershell
-dotnet run --project .\PokerEstudio.csproj
+dotnet run --project .\src\PokerEstudio
 ```
 
-O abre `PokerEstudio.csproj` con Visual Studio 2026 y pulsa **F5**.
+O abre `PokerEstudio.slnx` con Visual Studio 2026 y pulsa **F5**.
 
 ## Generar el ejecutable
 
@@ -47,12 +47,28 @@ El ejecutable queda en `dist\EstudioPoker\PokerEstudio.exe`.
 
 El historial de manos se guarda en `%APPDATA%\PokerEstudio\historial.json`.
 
-## Archivos principales
+## Estructura del proyecto
 
-- `Program.cs`: arranque de la aplicación.
-- `FormPrincipal.cs`: ventana principal (selección de cartas, resultado, imagen de referencia e historial).
-- `Controles.cs`: controles dibujados a mano (cartas y barras de probabilidad).
-- `Tema.cs`: colores y fuente de la interfaz.
-- `Cartas.cs`: utilidades para leer y mostrar cartas.
-- `PokerOddsCalculator.cs`: evaluación de manos y cálculo de probabilidades.
-- `Historial.cs`: guardado del historial de manos.
+```text
+screen-scraper-poker/
+├── PokerEstudio.slnx            Solución para Visual Studio 2026
+├── Publish-App.cmd              Genera el ejecutable
+├── README.md
+├── AGENTS.md
+└── src/
+    └── PokerEstudio/
+        ├── PokerEstudio.csproj
+        ├── Program.cs           Arranque de la aplicación
+        ├── Interfaz/
+        │   ├── FormPrincipal.cs        Ventana principal
+        │   ├── CartaVisual.cs          Control que dibuja una carta
+        │   ├── BarraProbabilidad.cs    Barra de porcentaje
+        │   ├── Tema.cs                 Definición de un tema de colores
+        │   └── Temas.cs                Temas disponibles (Tapete verde, Oscuro)
+        ├── Logica/
+        │   ├── Cartas.cs                     Leer y mostrar cartas
+        │   └── CalculadoraProbabilidades.cs  Evaluación de manos y simulación
+        └── Datos/
+            ├── ManoGuardada.cs   Una mano analizada
+            └── Historial.cs      Guardado del historial
+```

@@ -16,24 +16,24 @@ Guía para agentes que trabajen en este repositorio.
 - No bloquear la UI: los cálculos van con `async/await` y `Task.Run`.
 - No subir `bin/`, `obj/`, `.vs/`, `dist/`, `*.zip` ni datos personales.
 
-## Archivos principales
+## Estructura
 
-- `Program.cs`: entrada de la app.
-- `FormPrincipal.cs`: ventana principal.
-- `Controles.cs`: `CartaVisual` y `BarraProbabilidad`.
-- `Tema.cs`: colores de la interfaz (`Tema.Actual`).
-- `Cartas.cs`: parseo y formato de cartas.
-- `PokerOddsCalculator.cs`: evaluación de manos y simulación Monte Carlo.
-- `Historial.cs`: historial en `%APPDATA%\PokerEstudio\historial.json`.
+- `PokerEstudio.slnx`: solución.
+- `src/PokerEstudio/Program.cs`: entrada de la app.
+- `src/PokerEstudio/Interfaz/`: `FormPrincipal`, controles `CartaVisual` y `BarraProbabilidad`, `Tema` y `Temas` (tema activo en `Tema.Actual`).
+- `src/PokerEstudio/Logica/`: `Cartas` (parseo y formato) y `CalculadoraProbabilidades` (evaluación de manos y Montecarlo).
+- `src/PokerEstudio/Datos/`: `ManoGuardada` e `Historial` (`%APPDATA%\PokerEstudio\historial.json`).
+
+Una clase por archivo, nombres y comentarios en español.
 
 ## Comandos
 
 ```powershell
-dotnet build .\PokerEstudio.csproj
-dotnet run --project .\PokerEstudio.csproj
+dotnet build .\PokerEstudio.slnx
+dotnet run --project .\src\PokerEstudio
 .\Publish-App.cmd
 ```
 
 ## Validación
 
-Antes de entregar, `dotnet build .\PokerEstudio.csproj` debe terminar sin errores ni advertencias.
+Antes de entregar, `dotnet build .\PokerEstudio.slnx` debe terminar sin errores ni advertencias.
