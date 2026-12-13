@@ -1,14 +1,14 @@
-namespace PokerScreenScraper;
+namespace PokerEstudio;
 
 static class Program
 {
     /// <summary>
-    ///  Punto de entrada principal de la aplicacion.
+    /// Punto de entrada de la aplicación.
     /// </summary>
     [STAThread]
     static void Main()
     {
         ApplicationConfiguration.Initialize();
         Application.Run(new FormPrincipal());
-    }    
+    }
 }

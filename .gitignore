@@ -34,20 +34,6 @@ crash-*.txt
 .env.*
 *.secret
 *.secrets
-openai-key.txt
-ollama-key.txt
-external-api-key.txt
-
-# Generated captures and analysis output
-captures/
-screenshots/
-debug-crops/
-debug-cards/
-last-result.png
-last-result.json
-last-result.txt
-*.ocr.png
-*.debug.png
 
 # Generated archives / handoff bundles
 *.zip

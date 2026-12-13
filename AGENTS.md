@@ -1,114 +1,39 @@
 # AGENTS.md
 
-Guia para agentes que trabajen en este repositorio.
+Guía para agentes que trabajen en este repositorio.
 
 ## Proyecto
 
-`PokerScreenScraper` es una aplicacion WinForms en C#/.NET para Windows. Captura pantalla automaticamente, guarda PNG y muestra un overlay con informacion de cartas/probabilidad cuando hay datos validos.
+`PokerEstudio` es una aplicación WinForms en C#/.NET 11 para Windows que sirve para **estudiar** Texas Hold'em: el usuario elige sus cartas y las de la mesa y la app calcula probabilidades. Todo en español.
 
-El proyecto debe mantenerse como una sola aplicacion principal. No hay `PokerCardApi`, OpenAI, Ollama ni API externa.
+## Reglas
 
-Target:
-
-```text
-net10.0-windows
-```
+- Es una herramienta de estudio, no un asistente en tiempo real.
+- No añadir captura automática de pantalla, lectura de cartas de clientes o webs de póker, detección de ventanas de juego, ejecución oculta en segundo plano ni nombres de ejecutable que imiten otro programa.
+- No añadir APIs locales o remotas para controlar la app desde fuera.
+- No implementar automatización de juego ni interacción con clientes de póker.
+- Mantener la entrada manual de cartas (selector y texto) como única forma de introducirlas.
+- No bloquear la UI: los cálculos van con `async/await` y `Task.Run`.
+- No subir `bin/`, `obj/`, `.vs/`, `dist/`, `*.zip` ni datos personales.
 
 ## Archivos principales
 
 - `Program.cs`: entrada de la app.
-- `FormPrincipal.cs`: UI, captura, bandeja del sistema, overlay, guardado y mini API local.
-- `FormPrincipal.Designer.cs`: wiring parcial del formulario.
-- `FormSelectorRegion.cs`: selector visual de region.
-- `PokerOddsCalculator.cs`: parser de cartas y calculo de probabilidades.
-- `Publish-App.cmd`: publica el ejecutable unico.
-- `README.md`: instrucciones para usuario final.
-
-## Reglas
-
-- No reintroducir APIs externas, OpenAI, Ollama ni `PokerCardApi` salvo peticion explicita.
-- No subir claves, tokens, capturas personales ni builds.
-- No subir `bin/`, `obj/`, `.vs/`, `.dotnet/`, `dist/`, `*.zip` ni `*.bundle`.
-- Mantener una ruta manual fiable para introducir cartas.
-- No bloquear la UI; usar `async/await` y timeouts cuando aplique.
-- No implementar automatizacion de juego ni interaccion automatica con clientes de poker.
+- `FormPrincipal.cs`: ventana principal.
+- `Controles.cs`: `CartaVisual` y `BarraProbabilidad`.
+- `Tema.cs`: colores de la interfaz (`Tema.Actual`).
+- `Cartas.cs`: parseo y formato de cartas.
+- `PokerOddsCalculator.cs`: evaluación de manos y simulación Monte Carlo.
+- `Historial.cs`: historial en `%APPDATA%\PokerEstudio\historial.json`.
 
 ## Comandos
 
-Compilar:
-
 ```powershell
-dotnet build .\PokerScreenScraper.csproj
-```
-
-Ejecutar:
-
-```powershell
-dotnet run --project .\PokerScreenScraper.csproj
-```
-
-Publicar:
-
-```powershell
+dotnet build .\PokerEstudio.csproj
+dotnet run --project .\PokerEstudio.csproj
 .\Publish-App.cmd
 ```
 
-Ejecutable generado:
+## Validación
 
-```text
-dist\Logitech Controller Single\Logitech Controller.exe
-```
-
-## Mini API local integrada
-
-El ejecutable escucha en:
-
-```text
-http://127.0.0.1:5056
-```
-
-Endpoints:
-
-```text
-GET /status
-POST /start
-POST /stop
-POST /capture
-```
-
-## Formato de cartas
-
-Formato:
-
-```text
-Ah Kd 3s Tc
-```
-
-Valores:
-
-```text
-2 3 4 5 6 7 8 9 T J Q K A
-```
-
-Palos:
-
-```text
-h = corazones
-d = diamantes
-s = picas
-c = treboles
-```
-
-## Validacion
-
-Antes de entregar:
-
-```powershell
-dotnet build .\PokerScreenScraper.csproj
-```
-
-Si se toca la captura o la mini API, probar tambien:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:5056/status
-```
+Antes de entregar, `dotnet build .\PokerEstudio.csproj` debe terminar sin errores ni advertencias.

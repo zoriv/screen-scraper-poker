@@ -1,4 +1,4 @@
-namespace PokerScreenScraper;
+namespace PokerEstudio;
 
 internal static class PokerOddsCalculator
 {
@@ -16,8 +16,15 @@ internal static class PokerOddsCalculator
 
         if (cartasMesa.Count > 5)
         {
-            throw new ArgumentException("La mesa no puede tener mas de 5 cartas.");
+            throw new ArgumentException("La mesa no puede tener más de 5 cartas.");
         }
+
+        if (cartasMesa.Count is 1 or 2)
+        {
+            throw new ArgumentException("La mesa debe tener 0, 3, 4 o 5 cartas (antes del flop, flop, turn o river).");
+        }
+
+        rivales = Math.Clamp(rivales, 1, 9);
 
         var conocidas = cartasJugador.Concat(cartasMesa).ToList();
         if (conocidas.Distinct().Count() != conocidas.Count)
@@ -92,7 +99,7 @@ internal static class PokerOddsCalculator
             var parte = parteOriginal.Trim();
             if (parte.Length < 2 || parte.Length > 3)
             {
-                throw new ArgumentException($"Carta no valida: {parteOriginal}");
+                throw new ArgumentException($"Carta no válida: {parteOriginal}");
             }
 
             var paloTexto = char.ToUpperInvariant(parte[^1]);
@@ -113,7 +120,7 @@ internal static class PokerOddsCalculator
                 "Q" => 12,
                 "K" => 13,
                 "A" => 14,
-                _ => throw new ArgumentException($"Valor no valido: {parteOriginal}")
+                _ => throw new ArgumentException($"Valor no válido: {parteOriginal}")
             };
 
             var suit = paloTexto switch
@@ -122,7 +129,7 @@ internal static class PokerOddsCalculator
                 'D' => Suit.Diamonds,
                 'S' or 'P' => Suit.Spades,
                 'C' or 'T' => Suit.Clubs,
-                _ => throw new ArgumentException($"Palo no valido: {parteOriginal}. Usa H, D, S/P o C/T.")
+                _ => throw new ArgumentException($"Palo no válido: {parteOriginal}. Usa h, d, s o c.")
             };
 
             yield return new Card(valor, suit);
@@ -169,8 +176,10 @@ internal static class PokerOddsCalculator
 
         if (lista.Count < 5)
         {
+            // Antes del flop solo hay 2 cartas: puede ser pareja o carta alta.
             var valores = lista.Select(carta => carta.Value).OrderDescending().ToArray();
-            return new HandValue(0, valores);
+            var esPareja = valores.Distinct().Count() < valores.Length;
+            return new HandValue(esPareja ? 1 : 0, valores);
         }
 
         var mejor = default(HandValue);
@@ -273,11 +282,11 @@ internal static class PokerOddsCalculator
         return categoria switch
         {
             8 => "escalera de color",
-            7 => "poker",
-            6 => "full house",
+            7 => "póker",
+            6 => "full",
             5 => "color",
             4 => "escalera",
-            3 => "trio",
+            3 => "trío",
             2 => "doble pareja",
             1 => "pareja",
             _ => "carta alta"
